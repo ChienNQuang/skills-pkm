@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+cache="${XDG_CACHE_HOME:-$HOME/Library/Caches}/pi-tana-references"
+src="$dir/refs.swift"
+bin="$cache/refs"
+mkdir -p -- "$cache"
+if [[ ! -x "$bin" || "$src" -nt "$bin" ]]; then
+  tmp="$(mktemp "$cache/refs.XXXXXXXX")"
+  trap 'rm -f -- "$tmp"' EXIT
+  xcrun swiftc -O "$src" -o "$tmp"
+  mv -f -- "$tmp" "$bin"
+fi
+exec "$bin" "$@"
