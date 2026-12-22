@@ -1,6 +1,6 @@
 ---
 name: tana-organize
-description: File notes into the user's Tana knowledge tree (PARA + CODE). Use when the user asks to organize, tag, file, move, or find a home for notes, including material drafted in a daily note. Covers where each kind of note belongs, when a supertag is warranted, how to choose a parent so siblings share one axis, and how to move content while keeping daily-note references.
+description: File, capture, and organize notes into the user's Tana knowledge graph (PARA + CODE). Use whenever writing, capturing, organizing, tagging, filing, moving, or creating nodes in Tana — including Daily notes, Work logs, and missing durable entity nodes (people, projects, tasks, decisions, concepts). Covers where each kind of note belongs, when a supertag is warranted, how to resolve or create missing entities by mirroring existing siblings and tag schemas, how to choose a parent so siblings share one axis, and how to move content while keeping daily-note references.
 compatibility: Pi with Codemode and the local Tana MCP.
 ---
 
@@ -64,12 +64,13 @@ Before placing a node, name the question its future siblings answer. Place it on
 
 ## Workflow
 
-1. **Read before proposing.** Read the source note, then the candidate parents with `get_children` (its `limit` and `offset` arguments are required). Use `read_node` at depth 2–3. If you haven't read the target branch, say so. Don't guess.
-2. **Propose a placement map.** For each source branch, give the target path and the reason, which is the axis it shares with its siblings. Flag duplicates, reusable orphans and anything that doesn't fit. Wait for approval.
-3. **Move, don't copy.** For content drafted in a daily note, use `move_node` with `keepSourceReference: true`. The daily note keeps a reference, and the content lives in one place.
-4. **Create containers only as needed.** Make a new domain or subgroup only when the approved map requires it. Match the sibling naming style (emoji prefix at Resource top level, sentence case below).
-5. **Link inline.** Following the `writing-style` skill, reference related concepts, projects and people inline with verified node IDs.
-6. **Verify.** Read back each changed branch. Check the hierarchy, that the daily-note references resolve, and that nothing was left behind or duplicated. Report what moved where.
+1. **Read & resolve canonically first.** Read the source note and resolve recurring entities (projects, tasks, people, decisions, concepts) via `tana_hot_index` and `search_nodes`, checking `tags`, `breadcrumb`, and `Library › Missing Nodes` (`JP-9S_xjFZx2`) to avoid duplicates or drafts. When an existing `#Project` or topic node may hold inline backlinks (`linksTo` can miss them), run `tana-references` before deciding placement or links. Read candidate parents with `get_children` (`limit` and `offset` required) and `read_node` at depth 2–3. If you haven't read the target branch, say so; don't guess.
+2. **Create missing durable entities by example.** For a recurring entity that genuinely does not exist yet and is unambiguous, inspect existing siblings (`get_children`) and supertag schemas (`get_tag_schema`) in the matching branch so you mirror the workspace's exact placement, supertag (state/action only; knowledge stays untagged), and fields — create it, upsert into `tana_hot_index`, and link `[[Title^nodeId]]`. Ask briefly only if a near-match is ambiguous.
+3. **Propose a placement map for structural moves.** For reorganizing existing branches, give the target path and the axis it shares with its siblings, flag duplicates/orphans, and wait for approval.
+4. **Move, don't copy.** For content drafted in a daily note, use `move_node` with `keepSourceReference: true`. The daily note keeps a reference, and the content lives in one place.
+5. **Create containers only as needed.** Make a new domain or subgroup only when the approved map requires it. Match the sibling naming style (emoji prefix at Resource top level, sentence case below).
+6. **Link inline.** Following the `writing-style` skill, reference related concepts, projects and people inline with verified node IDs.
+7. **Verify.** Read back each changed branch. Check the hierarchy, that the daily-note references resolve, and that nothing was left behind or duplicated. Report what moved where.
 
 Never trash or merge nodes without explicit approval. When content moves, preserve node IDs, fields and order.
 
